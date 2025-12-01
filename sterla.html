@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STERLA Dashboard</title>
+
+<style>
+/* ------------------------- GLOBAL THEME ------------------------- */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Poppins, sans-serif; }
+
+body {
+  background: linear-gradient(to bottom right, #dce7ff, #f7f9ff);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ------------------------- LOGIN PAGE ------------------------- */
+#loginPage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-box {
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(12px);
+  padding: 30px;
+  width: 350px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.login-box h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #003b83;
+}
+
+.login-box input, .login-box button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid #aac8ff;
+}
+
+.login-box button {
+  background: #0b57d0;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.login-box button:hover { background: #0849ad; }
+
+/* ------------------------- LEFT SIDEBAR ------------------------- */
+#sidebar {
+  width: 230px;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(15px);
+  padding: 20px;
+  height: 100%;
+  display: none;
+  border-right: 2px solid rgba(255,255,255,0.5);
+}
+
+#sidebar h2 {
+  color: #003b83;
+  margin-bottom: 20px;
+}
+
+.sidebar-btn {
+  padding: 12px;
+  background: #e3ecff;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.sidebar-btn:hover {
+  background: #d6e4ff;
+}
+
+/* ------------------------- MAIN CONTENT ------------------------- */
+#main {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  display: none;
+}
+
+#welcomeBox {
+  background: rgba(255,255,255,0.5);
+  padding: 25px;
+  border-radius: 20px;
+  width: 100%;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.section { display: none; }
+
+/* Glass card */
+.card {
+  background: rgba(255,255,255,0.45);
+  padding: 20px;
+  border-radius: 20px;
+  margin-top: 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+select, button {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #b1cbff;
+}
+
+/* ------------------------- AI BOT ------------------------- */
+#aiFrame {
+  width: 100%;
+  height: 600px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: none;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============================ LOGIN PAGE ============================ -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>STERLA Login</h2>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- ============================ SIDEBAR ============================ -->
+<div id="sidebar">
+  <h2>Menu</h2>
+  <div class="sidebar-btn" onclick="showSection('dashboard')">Dashboard</div>
+  <div class="sidebar-btn" onclick="showSection('subjects')">Subjects</div>
+  <div class="sidebar-btn" onclick="showSection('mindmap')">Mind Map</div>
+  <div class="sidebar-btn" onclick="showSection('quiz')">Quiz</div>
+  <div class="sidebar-btn" onclick="showSection('worksheets')">Worksheets</div>
+  <div class="sidebar-btn" onclick="showSection('ai')">AI Chat Assistant</div>
+</div>
+
+<!-- ============================ MAIN AREA ============================ -->
+<div id="main">
+
+  <!-- WELCOME BOX -->
+  <div id="welcomeBox">
+    <h1 id="welcomeText">Welcome!</h1>
+    <p>Your personal academic assistant.</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="section card">
+    <h2>Announcements</h2>
+    <p>✨ No new announcements.</p>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div id="subjects" class="section card">
+    <h2>Select Subject</h2>
+    <select id="subjectSelect" onchange="loadTopics()">
+      <option value="">-- Select Subject --</option>
+      <option>Physics</option>
+      <option>Chemistry</option>
+      <option>Biology</option>
+      <option>History</option>
+      <option>Geography</option>
+      <option>Maths</option>
+    </select>
+
+    <h3 style="margin-top:15px;">Topics</h3>
+    <select id="topicSelect"></select>
+  </div>
+
+  <!-- MINDMAP -->
+  <div id="mindmap" class="section card">
+    <h2>Mind Map</h2>
+    <div id="mindmapContent">Select a topic to generate a mind map.</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section card">
+    <h2>Quiz</h2>
+    <div id="quizContent">Select a topic to show quiz questions.</div>
+  </div>
+
+  <!-- WORKSHEETS -->
+  <div id="worksheets" class="section card">
+    <h2>Worksheets</h2>
+    <div id="worksheetContent">Select a topic to show worksheets.</div>
+  </div>
+
+  <!-- AI CHAT -->
+  <div id="ai" class="section card">
+    <h2>AI Chat Assistant</h2>
+    <!-- YOUR AI BOT EMBED -->
+    <iframe id="aiFrame" src="https://app.schoolai.com/share/space/clnaw1t7u000ayvpt3po1373j"></iframe>
+  </div>
+
+</div>
+
+
+<script>
+/* ====================== LOGIN SYSTEM ========================== */
+function login() {
+  let u = document.getElementById("username").value.trim();
+  let p = document.getElementById("password").value.trim();
+
+  if (u === "" || p === "") {
+    alert("Enter both fields");
+    return;
+  }
+
+  // ANY username + ANY password works
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("sidebar").style.display = "block";
+  document.getElementById("main").style.display = "block";
+
+  document.getElementById("welcomeText").innerText = "Welcome, " + u + "!";
+}
+
+/* ====================== SUBJECTS + TOPICS ========================== */
+
+const topics = {
+  Physics: ["Sound", "Electric Current", "MCB & Fuse"],
+  Chemistry: ["Combustion", "Neutralisation", "Metals & Nonmetals"],
+  Biology: ["Reproduction in Animals", "Microorganisms", "Cells"],
+  History: ["1857 Revolt", "Mughals", "World War I"],
+  Geography: ["Soil", "Resources", "Climate"],
+  Maths: ["Linear Equations", "Algebra", "Geometry"]
+};
+
+function loadTopics() {
+  let s = document.getElementById("subjectSelect").value;
+  let t = document.getElementById("topicSelect");
+  t.innerHTML = "";
+
+  if (!topics[s]) return;
+
+  topics[s].forEach(tp => {
+    let op = document.createElement("option");
+    op.textContent = tp;
+    t.appendChild(op);
+  });
+}
+
+/* ====================== CONTENT (Mindmap, Quiz, WS) ========================== */
+
+function showSection(sec) {
+  document.querySelectorAll(".section").forEach(s => s.style.display = "none");
+  document.getElementById(sec).style.display = "block";
+
+  if (sec === "mindmap") loadMindmap();
+  if (sec === "quiz") loadQuiz();
+  if (sec === "worksheets") loadWorksheet();
+}
+
+function getSelectedTopic() {
+  return document.getElementById("topicSelect").value;
+}
+
+/* ---------------- MIND MAP ---------------- */
+function loadMindmap() {
+  let t = getSelectedTopic();
+  if (!t) { document.getElementById("mindmapContent").innerText = "Select a topic first."; return; }
+
+  document.getElementById("mindmapContent").innerHTML =
+    `<h3>${t}</h3>
+     <p>• Key idea 1<br>• Key idea 2<br>• Key idea 3</p>`;
+}
+
+/* ---------------- QUIZ ---------------- */
+function loadQuiz() {
+  let t = getSelectedTopic();
+  if (!t) { document.getElementById("quizContent").innerText = "Select a topic first."; return; }
+
+  document.getElementById("quizContent").innerHTML =
+    `<h3>${t} Quiz</h3>
+     <p>1. Sample question 1?</p>
+     <p>2. Sample question 2?</p>
+     <p>3. Sample question 3?</p>`;
+}
+
+/* ---------------- WORKSHEETS ---------------- */
+function loadWorksheet() {
+  let t = getSelectedTopic();
+  if (!t) { document.getElementById("worksheetContent").innerText = "Select a topic first."; return; }
+
+  document.getElementById("worksheetContent").innerHTML =
+    `<h3>${t} Worksheet</h3>
+     <p>• Worksheet Q1</p>
+     <p>• Worksheet Q2</p>
+     <p>• Worksheet Q3</p>`;
+}
+
+</script>
+
+</body>
+</html>
